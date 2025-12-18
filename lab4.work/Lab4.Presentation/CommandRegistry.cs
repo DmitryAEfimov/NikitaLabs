@@ -12,21 +12,20 @@ public class CommandRegistry
         _rootCommands = new Dictionary<string, ICommand>(StringComparer.Ordinal);
         _groupCommands = new Dictionary<(string Group, string Name), ICommand>();
 
-        foreach (ICommand cmd in commands)
+        foreach (var cmd in commands)
         {
-            string[] parts = cmd.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var parts = cmd.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
-            if (parts.Length == 1)
+            switch (parts.Length)
             {
-                _rootCommands[parts[0]] = cmd;
-            }
-            else if (parts.Length == 2)
-            {
-                _groupCommands[(parts[0], parts[1])] = cmd;
-            }
-            else
-            {
-                throw new InvalidOperationException($"Unsupported command name format: '{cmd.Name}'. Use 'name' or 'group name'.");
+                case 1:
+                    _rootCommands[parts[0]] = cmd;
+                    break;
+                case 2:
+                    _groupCommands[(parts[0], parts[1])] = cmd;
+                    break;
+                default:
+                    throw new InvalidOperationException($"Unsupported command name format: '{cmd.Name}'. Use 'name' or 'group name'.");
             }
         }
     }
@@ -35,15 +34,9 @@ public class CommandRegistry
     {
         if (string.IsNullOrEmpty(group))
         {
-            if (_rootCommands.TryGetValue(name, out ICommand? cmd))
-                return cmd;
-
-            throw new InvalidOperationException($"Unknown command: {name}");
+            return _rootCommands.TryGetValue(name, out var cmd) ? cmd : throw new InvalidOperationException($"Unknown command: {name}");
         }
 
-        if (_groupCommands.TryGetValue((group, name), out ICommand? groupedCmd))
-            return groupedCmd;
-
-        throw new InvalidOperationException($"Unknown command: {group} {name}");
+        return _groupCommands.TryGetValue((group, name), out var groupedCmd) ? groupedCmd : throw new InvalidOperationException($"Unknown command: {group} {name}");
     }
 }

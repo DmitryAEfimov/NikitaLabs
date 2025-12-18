@@ -1,17 +1,11 @@
+using System;
 using Itmo.ObjectOrientedProgramming.Lab4.Core.Interfaces;
 
 namespace Itmo.ObjectOrientedProgramming.Lab4.Core.Commands;
 
-public class ConnectCommand : ICommand
+public class ConnectCommand(IFileSystemFactory factory) : ICommand
 {
-    private readonly IFileSystemFactory _factory;
-
     public string Name => "connect";
-
-    public ConnectCommand(IFileSystemFactory factory)
-    {
-        _factory = factory;
-    }
 
     public void Execute(CommandContext context)
     {
@@ -26,10 +20,10 @@ public class ConnectCommand : ICommand
         if (!address.StartsWith('/'))
             throw new ArgumentException("Address must start with /");
 
-        string mode = context.Input.Flags.TryGetValue("-m", out string? m) && !string.IsNullOrWhiteSpace(m)
+        var mode = context.Input.Flags.TryGetValue("-m", out string? m) && !string.IsNullOrWhiteSpace(m)
             ? m : "local";
 
-        IFileSystem fs = _factory.Create(mode);
+        var fs = factory.Create(mode);
 
         context.Session.Connect(fs, address);
         context.Output.WriteLine($"Connected: {address} (mode={mode})");

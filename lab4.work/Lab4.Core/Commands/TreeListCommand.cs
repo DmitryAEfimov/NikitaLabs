@@ -1,20 +1,14 @@
+using System;
 using Itmo.ObjectOrientedProgramming.Lab4.Core.Interfaces;
 using Itmo.ObjectOrientedProgramming.Lab4.Core.Services;
 
 namespace Itmo.ObjectOrientedProgramming.Lab4.Core.Commands;
 
-public class TreeListCommand : ICommand
+public class TreeListCommand(IPathResolver pathResolver) : ICommand
 {
-    private readonly IPathResolver _pathResolver;
-    private readonly TreePrinter _treePrinter;
+    private readonly TreePrinter _treePrinter = new(new TreePrintConfig());
 
     public string Name => "tree list";
-
-    public TreeListCommand(IPathResolver pathResolver)
-    {
-        _pathResolver = pathResolver;
-        _treePrinter = new TreePrinter(new TreePrintConfig());
-    }
 
     public void Execute(CommandContext context)
     {
@@ -31,14 +25,23 @@ public class TreeListCommand : ICommand
             throw new ArgumentException("Usage: tree list -d <depth>, depth must be >= 1.");
         }
 
-        string startPath = _pathResolver.ResolvePath(
+        var startPath = pathResolver.ResolvePath(
             context.Session.RootPath,
             context.Session.LocalPath,
             ".");
 
+        if (fs.IsDirectory(startPath))
+        {
+            rootPath = new PrintableDirectory(depth);
+        }
+        else
+        {
+            rootPath = new PrintableFile(depth);
+        }
+             
         _treePrinter.Print(
             context.Session.FileSystem,
-            startPath,
+            rootPath,
             context.Output,
             depth);
     }

@@ -1,17 +1,12 @@
+using System;
+using System.IO;
 using Itmo.ObjectOrientedProgramming.Lab4.Core.Interfaces;
 
 namespace Itmo.ObjectOrientedProgramming.Lab4.Core.Commands;
 
-public class FileDeleteCommand : ICommand
+public class FileDeleteCommand(IPathResolver pathResolver) : ICommand
 {
-    private readonly IPathResolver _pathResolver;
-
     public string Name => "file delete";
-
-    public FileDeleteCommand(IPathResolver pathResolver)
-    {
-        _pathResolver = pathResolver;
-    }
 
     public void Execute(CommandContext context)
     {
@@ -26,7 +21,7 @@ public class FileDeleteCommand : ICommand
 
         string inputPath = context.Input.Parameters[0];
 
-        string absolute = _pathResolver.ResolvePath(
+        var absolute = pathResolver.ResolvePath(
             context.Session.RootPath,
             context.Session.LocalPath,
             inputPath);

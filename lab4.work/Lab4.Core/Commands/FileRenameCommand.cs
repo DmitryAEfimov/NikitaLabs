@@ -1,17 +1,12 @@
+using System;
+using System.IO;
 using Itmo.ObjectOrientedProgramming.Lab4.Core.Interfaces;
 
 namespace Itmo.ObjectOrientedProgramming.Lab4.Core.Commands;
 
-public class FileRenameCommand : ICommand
+public class FileRenameCommand(IPathResolver pathResolver) : ICommand
 {
-    private readonly IPathResolver _pathResolver;
-
     public string Name => "file rename";
-
-    public FileRenameCommand(IPathResolver pathResolver)
-    {
-        _pathResolver = pathResolver;
-    }
 
     public void Execute(CommandContext context)
     {
@@ -27,7 +22,7 @@ public class FileRenameCommand : ICommand
         string inputPath = context.Input.Parameters[0];
         string newName = context.Input.Parameters[1];
 
-        string absolute = _pathResolver.ResolvePath(
+        var absolute = pathResolver.ResolvePath(
             context.Session.RootPath,
             context.Session.LocalPath,
             inputPath);

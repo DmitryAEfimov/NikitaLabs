@@ -1,48 +1,68 @@
+using System.ComponentModel.DataAnnotations;
+using System.Windows.Input;
 using Itmo.ObjectOrientedProgramming.Lab4.Core.Commands;
 
 namespace Itmo.ObjectOrientedProgramming.Lab4.Presentation;
 
-public class CommandParser
+public class CommandParser(string input): ICommand
 {
-    public ParsedCommand Parse(string input)
+    public void Execute()
     {
         if (string.IsNullOrWhiteSpace(input))
             throw new ArgumentException("Empty command line.");
 
-        List<string> tokens = Tokenize(input);
+        var tokens = Tokenize(input);
 
         if (tokens.Count == 0)
             throw new ArgumentException("Empty command line.");
-        string group = string.Empty;
-        string name;
-        int idx = 0;
 
-        if (tokens[0] is "tree" or "file")
+        /* от этого избавляемся
+            См. holst
+        */
+        // var group = string.Empty;
+        // string name;
+        // int idx;
+
+        // if (tokens[0] is "tree" or "file")
+        // {
+        //     if (tokens.Count < 2)
+        //         throw new ArgumentException("Incomplete command.");
+        //
+        //     group = tokens[0];
+        //     name = tokens[1];
+        //     idx = 2;
+        // }
+        // else
+        // {
+        //     name = tokens[0];
+        //     idx = 1;
+        // }
+
+        var commandKey = "";
+        for (int i = 0; i < tokens.Count; i++)
         {
-            if (tokens.Count < 2)
-                throw new ArgumentException("Incomplete command.");
-
-            group = tokens[0];
-            name = tokens[1];
-            idx = 2;
+            commandKey += tokens[i];
+            var command = AppContext.Resolve<ICommand>(commandKey);
+            if (command == null)
+            {
+                commandKey += "/";
+            }
+            else
+            {
+                parseRestOfString(tokens, i+1);
+            }
         }
-        else
-        {
-            name = tokens[0];
-            idx = 1;
-        }
-
+        
+        // все, что ниже и есть parseRestOfString
         var parameters = new List<string>();
         var flags = new Dictionary<string, string?>(StringComparer.Ordinal);
 
         while (idx < tokens.Count)
         {
-            string token = tokens[idx];
+            var token = tokens[idx];
 
             if (token.StartsWith(new string(['-']), StringComparison.Ordinal))
             {
-                string flagName = token;
-
                 string? flagValue = null;
                 if (idx + 1 < tokens.Count && !tokens[idx + 1].StartsWith(new string(['-']), StringComparison.Ordinal))
                 {
@@ -54,7 +74,7 @@ public class CommandParser
                     idx += 1;
                 }
 
-                flags[flagName] = flagValue;
+                flags[token] = flagValue;
             }
             else
             {
@@ -62,26 +82,28 @@ public class CommandParser
                 idx += 1;
             }
         }
+        // здесь parseRestOfString кончается
+        
 
-        return new ParsedCommand
+        /* ICommand ничего не возвращает в Execute, поэтому помещаешь команду в синглтон, а в Program.cs по ParsedCommand достаешь*/
+        
+        AppContext.Register<ICommand>("ParsedCommand", new ParsedCommand
         {
             Group = group,
             Name = name,
             Parameters = parameters,
             Flags = flags,
-        };
+        });
     }
 
     private static List<string> Tokenize(string input)
     {
         var result = new List<string>();
         var current = new System.Text.StringBuilder();
-        bool inQuotes = false;
+        var inQuotes = false;
 
-        for (int i = 0; i < input.Length; i++)
+        foreach (var c in input)
         {
-            char c = input[i];
-
             if (c == '"')
             {
                 inQuotes = !inQuotes;

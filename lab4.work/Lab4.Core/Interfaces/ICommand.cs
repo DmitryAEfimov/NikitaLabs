@@ -4,7 +4,8 @@ namespace Itmo.ObjectOrientedProgramming.Lab4.Core.Interfaces;
 
 public interface ICommand
 {
-    string Name { get; }
+    // string Name { get; }
 
-    void Execute(CommandContext context);
+    // void Execute(CommandContext context);
+    void Execute();
 }

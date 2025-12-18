@@ -1,24 +1,21 @@
+using System.IO;
+using System.Linq;
 using Itmo.ObjectOrientedProgramming.Lab4.Core.Interfaces;
 
 namespace Itmo.ObjectOrientedProgramming.Lab4.Core.Services;
 
-public class TreePrinter
+public class TreePrinter(TreePrintConfig config)
 {
-    private readonly TreePrintConfig _config;
-
-    public TreePrinter(TreePrintConfig config)
-    {
-        _config = config;
-    }
-
     public void Print(
         IFileSystem fileSystem,
-        string rootPath,
+        IPrintable rootPath,
         IOutput output,
         int maxDepth)
     {
+        
         output.WriteLine(GetName(rootPath));
 
+        rootPath.Print(); // команда Print рекурсивно вызывается в потомках, здесь уже рекурсия становится не нужна
         PrintRecursive(
             fileSystem,
             rootPath,
@@ -47,15 +44,16 @@ public class TreePrinter
 
         var entries = fs.Enumerate(path).ToList();
 
+        // это унести в PrintableDirectory
         for (int i = 0; i < entries.Count; i++)
         {
             bool isLast = i == entries.Count - 1;
             string entry = entries[i];
 
-            string branch = isLast ? _config.LastBranch : _config.Branch;
+            string branch = isLast ? config.LastBranch : config.Branch;
             output.WriteLine(prefix + branch + GetName(entry));
 
-            string nextPrefix = prefix + (isLast ? _config.Indent : _config.Vertical);
+            string nextPrefix = prefix + (isLast ? config.Indent : config.Vertical);
 
             PrintRecursive(
                 fs,

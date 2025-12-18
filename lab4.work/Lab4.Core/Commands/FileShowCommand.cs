@@ -1,19 +1,12 @@
+using System;
+using System.IO;
 using Itmo.ObjectOrientedProgramming.Lab4.Core.Interfaces;
 
 namespace Itmo.ObjectOrientedProgramming.Lab4.Core.Commands;
 
-public class FileShowCommand : ICommand
+public class FileShowCommand(IPathResolver pathResolver, IFileOutput fileOutput) : ICommand
 {
-    private readonly IPathResolver _pathResolver;
-    private readonly IFileOutput _fileOutput;
-
     public string Name => "file show";
-
-    public FileShowCommand(IPathResolver pathResolver, IFileOutput fileOutput)
-    {
-        _pathResolver = pathResolver;
-        _fileOutput = fileOutput;
-    }
 
     public void Execute(CommandContext context)
     {
@@ -34,7 +27,7 @@ public class FileShowCommand : ICommand
 
         string inputPath = context.Input.Parameters[0];
 
-        string absolute = _pathResolver.ResolvePath(
+        string absolute = pathResolver.ResolvePath(
             context.Session.RootPath,
             context.Session.LocalPath,
             inputPath);
@@ -45,6 +38,6 @@ public class FileShowCommand : ICommand
         if (context.Session.FileSystem.IsDirectory(absolute))
             throw new InvalidOperationException("Target path is a directory, expected a file.");
 
-        context.Session.FileSystem.ReadFile(absolute, _fileOutput);
+        context.Session.FileSystem.ReadFile(absolute, fileOutput);
     }
 }

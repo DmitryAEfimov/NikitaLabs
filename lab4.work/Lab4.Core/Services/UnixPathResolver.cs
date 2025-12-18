@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using Itmo.ObjectOrientedProgramming.Lab4.Core.Interfaces;
 
 namespace Itmo.ObjectOrientedProgramming.Lab4.Core.Services;
@@ -16,22 +19,24 @@ public class UnixPathResolver : IPathResolver
         }
         else
         {
-            foreach (string part in currentLocalPath.Split('/', StringSplitOptions.RemoveEmptyEntries))
+            foreach (var part in currentLocalPath.Split('/', StringSplitOptions.RemoveEmptyEntries))
                 parts.Push(part);
         }
 
-        foreach (string part in path.Split('/', StringSplitOptions.RemoveEmptyEntries))
+        foreach (var part in path!.Split('/', StringSplitOptions.RemoveEmptyEntries))
         {
-            if (part == ".") continue;
-            if (part == "..")
+            switch (part)
             {
-                if (parts.Count == 0)
+                case ".":
+                    continue;
+                case ".." when parts.Count == 0:
                     throw new InvalidOperationException("Exit out of root of connection");
-                parts.Pop();
-            }
-            else
-            {
-                parts.Push(part);
+                case "..":
+                    parts.Pop();
+                    break;
+                default:
+                    parts.Push(part);
+                    break;
             }
         }
 

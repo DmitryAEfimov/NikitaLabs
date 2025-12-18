@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace Itmo.ObjectOrientedProgramming.Lab4.Core.Commands;
 
 public class ParsedCommand

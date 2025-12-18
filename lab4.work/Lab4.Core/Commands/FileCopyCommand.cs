@@ -1,17 +1,12 @@
+using System;
+using System.IO;
 using Itmo.ObjectOrientedProgramming.Lab4.Core.Interfaces;
 
 namespace Itmo.ObjectOrientedProgramming.Lab4.Core.Commands;
 
-public class FileCopyCommand : ICommand
+public class FileCopyCommand(IPathResolver pathResolver) : ICommand
 {
-    private readonly IPathResolver _pathResolver;
-
     public string Name => "file copy";
-
-    public FileCopyCommand(IPathResolver pathResolver)
-    {
-        _pathResolver = pathResolver;
-    }
 
     public void Execute(CommandContext context)
     {
@@ -27,12 +22,12 @@ public class FileCopyCommand : ICommand
         string sourceInput = context.Input.Parameters[0];
         string destDirInput = context.Input.Parameters[1];
 
-        string sourceAbs = _pathResolver.ResolvePath(
+        string sourceAbs = pathResolver.ResolvePath(
             context.Session.RootPath,
             context.Session.LocalPath,
             sourceInput);
 
-        string destDirAbs = _pathResolver.ResolvePath(
+        string destDirAbs = pathResolver.ResolvePath(
             context.Session.RootPath,
             context.Session.LocalPath,
             destDirInput);

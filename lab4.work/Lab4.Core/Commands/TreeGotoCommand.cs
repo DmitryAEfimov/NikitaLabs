@@ -1,17 +1,12 @@
+using System;
+using System.IO;
 using Itmo.ObjectOrientedProgramming.Lab4.Core.Interfaces;
 
 namespace Itmo.ObjectOrientedProgramming.Lab4.Core.Commands;
 
-public class TreeGotoCommand : ICommand
+public class TreeGotoCommand(IPathResolver pathResolver) : ICommand
 {
-    private readonly IPathResolver _pathResolver;
-
     public string Name => "tree goto";
-
-    public TreeGotoCommand(IPathResolver pathResolver)
-    {
-        _pathResolver = pathResolver;
-    }
 
     public void Execute(CommandContext context)
     {
@@ -26,7 +21,7 @@ public class TreeGotoCommand : ICommand
 
         string inputPath = context.Input.Parameters[0];
 
-        string absolute = _pathResolver.ResolvePath(
+        string absolute = pathResolver.ResolvePath(
             context.Session.RootPath,
             context.Session.LocalPath,
             inputPath);
