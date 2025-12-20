@@ -2,16 +2,20 @@ using Itmo.ObjectOrientedProgramming.Lab4.Core.Interfaces;
 
 namespace Itmo.ObjectOrientedProgramming.Lab4.Core.Commands;
 
-public class FileCopyCommand : ICommand
+public sealed class FileCopyCommand : ICommand
 {
     private readonly IPathResolver _pathResolver;
+    private readonly string _sourceInput;
+    private readonly string _destDirInput;
+
+    public FileCopyCommand(IPathResolver pathResolver, string? sourceInput, string? destDirInput)
+    {
+        _pathResolver = pathResolver ?? throw new ArgumentNullException(nameof(pathResolver));
+        _sourceInput = sourceInput ?? throw new ArgumentNullException(nameof(sourceInput));
+        _destDirInput = destDirInput ?? throw new ArgumentNullException(nameof(destDirInput));
+    }
 
     public string Name => "file copy";
-
-    public FileCopyCommand(IPathResolver pathResolver)
-    {
-        _pathResolver = pathResolver;
-    }
 
     public void Execute(CommandContext context)
     {
@@ -21,21 +25,15 @@ public class FileCopyCommand : ICommand
         if (context.Session.RootPath is null || context.Session.LocalPath is null)
             throw new InvalidOperationException("Invalid session state.");
 
-        if (context.Input.Parameters.Count < 2)
-            throw new ArgumentException("Usage: file copy [SourcePath] [DestinationPath]");
-
-        string sourceInput = context.Input.Parameters[0];
-        string destDirInput = context.Input.Parameters[1];
-
         string sourceAbs = _pathResolver.ResolvePath(
             context.Session.RootPath,
             context.Session.LocalPath,
-            sourceInput);
+            _sourceInput);
 
         string destDirAbs = _pathResolver.ResolvePath(
             context.Session.RootPath,
             context.Session.LocalPath,
-            destDirInput);
+            _destDirInput);
 
         if (!context.Session.FileSystem.Exists(sourceAbs))
             throw new FileNotFoundException("Source file does not exist.");
@@ -51,6 +49,6 @@ public class FileCopyCommand : ICommand
 
         context.Session.FileSystem.Copy(sourceAbs, destDirAbs);
 
-        context.Output.WriteLine("Copied: " + sourceInput + " -> " + destDirInput);
+        context.Output.WriteLine($"Copied: {_sourceInput} -> {_destDirInput}");
     }
 }

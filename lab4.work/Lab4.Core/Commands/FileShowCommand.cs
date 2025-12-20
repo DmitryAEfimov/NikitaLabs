@@ -2,18 +2,20 @@ using Itmo.ObjectOrientedProgramming.Lab4.Core.Interfaces;
 
 namespace Itmo.ObjectOrientedProgramming.Lab4.Core.Commands;
 
-public class FileShowCommand : ICommand
+public sealed class FileShowCommand : ICommand
 {
     private readonly IPathResolver _pathResolver;
     private readonly IFileOutput _fileOutput;
+    private readonly string _inputPath;
+
+    public FileShowCommand(IPathResolver pathResolver, IFileOutput fileOutput, string? inputPath)
+    {
+        _pathResolver = pathResolver ?? throw new ArgumentNullException(nameof(pathResolver));
+        _fileOutput = fileOutput ?? throw new ArgumentNullException(nameof(fileOutput));
+        _inputPath = inputPath ?? throw new ArgumentNullException(nameof(inputPath));
+    }
 
     public string Name => "file show";
-
-    public FileShowCommand(IPathResolver pathResolver, IFileOutput fileOutput)
-    {
-        _pathResolver = pathResolver;
-        _fileOutput = fileOutput;
-    }
 
     public void Execute(CommandContext context)
     {
@@ -23,21 +25,10 @@ public class FileShowCommand : ICommand
         if (context.Session.RootPath is null || context.Session.LocalPath is null)
             throw new InvalidOperationException("Invalid session state.");
 
-        if (context.Input.Parameters.Count < 1)
-            throw new ArgumentException("Usage: file show [Path] -m console");
-
-        if (!context.Input.Flags.TryGetValue("-m", out string? mode) || string.IsNullOrWhiteSpace(mode))
-            throw new ArgumentException("Missing required flag: -m <Mode> (only 'console' is supported).");
-
-        if (!string.Equals(mode, "console", StringComparison.Ordinal))
-            throw new ArgumentException("Unsupported mode. Only 'console' is supported.");
-
-        string inputPath = context.Input.Parameters[0];
-
         string absolute = _pathResolver.ResolvePath(
             context.Session.RootPath,
             context.Session.LocalPath,
-            inputPath);
+            _inputPath);
 
         if (!context.Session.FileSystem.Exists(absolute))
             throw new FileNotFoundException("File does not exist.");

@@ -3,18 +3,20 @@ using Itmo.ObjectOrientedProgramming.Lab4.Core.Services;
 
 namespace Itmo.ObjectOrientedProgramming.Lab4.Core.Commands;
 
-public class TreeListCommand : ICommand
+public sealed class TreeListCommand : ICommand
 {
     private readonly IPathResolver _pathResolver;
-    private readonly TreePrinter _treePrinter;
+    private readonly int _depth;
+    private readonly TreePrinter _printer;
 
-    public string Name => "tree list";
-
-    public TreeListCommand(IPathResolver pathResolver)
+    public TreeListCommand(IPathResolver pathResolver, int depth, TreePrintConfig config)
     {
         _pathResolver = pathResolver;
-        _treePrinter = new TreePrinter(new TreePrintConfig());
+        _depth = depth;
+        _printer = new TreePrinter(config);
     }
+
+    public string Name => "tree list";
 
     public void Execute(CommandContext context)
     {
@@ -22,24 +24,17 @@ public class TreeListCommand : ICommand
             throw new InvalidOperationException("Not connected. Use 'connect' first.");
 
         if (context.Session.RootPath is null || context.Session.LocalPath is null)
-            throw new InvalidOperationException("Invalid session state.");
-
-        if (!context.Input.Flags.TryGetValue("-d", out string? depthRaw) ||
-            !int.TryParse(depthRaw, out int depth) ||
-            depth < 1)
-        {
-            throw new ArgumentException("Usage: tree list -d <depth>, depth must be >= 1.");
-        }
+            throw new InvalidOperationException("Invalid session state");
 
         string startPath = _pathResolver.ResolvePath(
             context.Session.RootPath,
             context.Session.LocalPath,
             ".");
 
-        _treePrinter.Print(
-            context.Session.FileSystem,
-            startPath,
-            context.Output,
-            depth);
+        IFileSystemNode root = context.Session.FileSystem.IsDirectory(startPath)
+            ? new DirectoryNode(context.Session.FileSystem, startPath)
+            : new FileNode(startPath);
+
+        _printer.Print(root, context.Output, _depth);
     }
 }

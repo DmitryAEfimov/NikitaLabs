@@ -2,18 +2,9 @@ using Itmo.ObjectOrientedProgramming.Lab4.Core.Interfaces;
 
 namespace Itmo.ObjectOrientedProgramming.Lab4.Core.Commands;
 
-public class CommandContext
+public class CommandContext(SessionContext session, IOutput output)
 {
-    public SessionContext Session { get; }
+    public SessionContext Session { get; } = session;
 
-    public ParsedCommand Input { get; }
-
-    public IOutput Output { get; }
-
-    public CommandContext(SessionContext session, ParsedCommand input, IOutput output)
-    {
-        Session = session;
-        Input = input;
-        Output = output;
-    }
+    public IOutput Output { get; } = output;
 }
