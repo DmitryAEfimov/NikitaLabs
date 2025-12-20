@@ -1,0 +1,15 @@
+C:\Users\redze\OneDrive\Рабочий стол\Прога\Zonher\src\Lab4.Core\bin\Debug\net9.0\Lab4.Core.deps.json
+C:\Users\redze\OneDrive\Рабочий стол\Прога\Zonher\src\Lab4.Core\bin\Debug\net9.0\Lab4.Core.dll
+C:\Users\redze\OneDrive\Рабочий стол\Прога\Zonher\src\Lab4.Core\bin\Debug\net9.0\Lab4.Core.pdb
+C:\Users\redze\OneDrive\Рабочий стол\Прога\Zonher\src\Lab4.Core\bin\Debug\net9.0\Lab4.Core.xml
+C:\Users\redze\OneDrive\Рабочий стол\Прога\Zonher\src\Lab4.Core\obj\Debug\net9.0\Lab4.Core.csproj.AssemblyReference.cache
+C:\Users\redze\OneDrive\Рабочий стол\Прога\Zonher\src\Lab4.Core\obj\Debug\net9.0\Lab4.Core.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\redze\OneDrive\Рабочий стол\Прога\Zonher\src\Lab4.Core\obj\Debug\net9.0\Lab4.Core.AssemblyInfoInputs.cache
+C:\Users\redze\OneDrive\Рабочий стол\Прога\Zonher\src\Lab4.Core\obj\Debug\net9.0\Lab4.Core.AssemblyInfo.cs
+C:\Users\redze\OneDrive\Рабочий стол\Прога\Zonher\src\Lab4.Core\obj\Debug\net9.0\Lab4.Core.csproj.CoreCompileInputs.cache
+C:\Users\redze\OneDrive\Рабочий стол\Прога\Zonher\src\Lab4.Core\obj\Debug\net9.0\Lab4.Core.sourcelink.json
+C:\Users\redze\OneDrive\Рабочий стол\Прога\Zonher\src\Lab4.Core\obj\Debug\net9.0\Lab4.Core.dll
+C:\Users\redze\OneDrive\Рабочий стол\Прога\Zonher\src\Lab4.Core\obj\Debug\net9.0\refint\Lab4.Core.dll
+C:\Users\redze\OneDrive\Рабочий стол\Прога\Zonher\src\Lab4.Core\obj\Debug\net9.0\Lab4.Core.xml
+C:\Users\redze\OneDrive\Рабочий стол\Прога\Zonher\src\Lab4.Core\obj\Debug\net9.0\Lab4.Core.pdb
+C:\Users\redze\OneDrive\Рабочий стол\Прога\Zonher\src\Lab4.Core\obj\Debug\net9.0\ref\Lab4.Core.dll
